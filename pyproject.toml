@@ -1,0 +1,30 @@
+[project]
+name = "irs-tax-rag"
+version = "0.1.0"
+description = "Beginner RAG over IRS tax pages: ask tax questions with cited irs.gov sources"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "beautifulsoup4",
+    "langchain-anthropic>=1.7.10",
+    "langchain-chroma",
+    "langchain-core",
+    "langchain-huggingface",
+    "langchain-text-splitters",
+    "pypdf",
+    "rank-bm25",
+    "requests",
+    "sentence-transformers",
+    "streamlit>=1.65.0",
+    "torch>=2.15",
+]
+
+# On Linux servers (like Streamlit Community Cloud), install the small CPU-only PyTorch.
+# The default Linux PyTorch also downloads ~3 GB of GPU libraries we don't need.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]

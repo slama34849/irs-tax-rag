@@ -1,0 +1,38 @@
+# IRS pages to download, one URL per line.
+# Lines that start with # are ignored. Add or remove URLs as you like.
+# HTML pages and PDF files both work.
+
+# --- Publication 17, Your Federal Income Tax (the big guide for individuals) ---
+https://www.irs.gov/publications/p17
+
+# --- Popular tax topics ---
+https://www.irs.gov/taxtopics/tc301
+https://www.irs.gov/taxtopics/tc303
+https://www.irs.gov/taxtopics/tc304
+https://www.irs.gov/taxtopics/tc152
+https://www.irs.gov/taxtopics/tc202
+https://www.irs.gov/taxtopics/tc409
+https://www.irs.gov/taxtopics/tc451
+https://www.irs.gov/taxtopics/tc501
+https://www.irs.gov/taxtopics/tc503
+https://www.irs.gov/taxtopics/tc505
+https://www.irs.gov/taxtopics/tc506
+https://www.irs.gov/taxtopics/tc551
+https://www.irs.gov/taxtopics/tc554
+https://www.irs.gov/taxtopics/tc602
+https://www.irs.gov/taxtopics/tc751
+https://www.irs.gov/taxtopics/tc753
+
+# --- Common credits and filing questions ---
+https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit-eitc
+https://www.irs.gov/credits-deductions/individuals/child-tax-credit
+https://www.irs.gov/filing/individuals/when-to-file
+https://www.irs.gov/refunds
+
+# --- Yearly inflation adjustments (standard deduction amounts, tax brackets, etc.) ---
+https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2025
+https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill
+https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts
+
+# --- A PDF example: Publication 501, Dependents, Standard Deduction, and Filing Information ---
+https://www.irs.gov/pub/irs-pdf/p501.pdf

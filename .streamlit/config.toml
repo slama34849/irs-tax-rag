@@ -1,0 +1,10 @@
+# Look of the Streamlit app: light, neutral, one green accent
+[theme]
+base = "light"
+primaryColor = "#0f766e"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f8fafc"
+textColor = "#1e293b"
+
+[client]
+toolbarMode = "minimal"

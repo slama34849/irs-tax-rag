@@ -1,0 +1,18 @@
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets (keep API keys out of git)
+.env
+
+# Generated data: rebuild with `uv run fetch_irs.py && uv run build_index.py`
+# data/chroma/ IS committed, because Streamlit Community Cloud needs the index to answer questions.
+data/raw/
+data/docs.json
+
+# macOS
+.DS_Store
+
+# Streamlit secrets (API keys) - never commit
+.streamlit/secrets.toml
