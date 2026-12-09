@@ -13,14 +13,69 @@ How it works, in 3 steps:
 2. `build_index.py` uses LangChain to cut the text into chunks, puts the page title and tax year at the top of each chunk,
    turns each chunk into a vector with the `BAAI/bge-small-en-v1.5` model, and saves everything in Chroma.
    Chroma runs inside Python and saves to the `data/chroma/` folder, so there is no server to set up.
-3. `ask.py` searches two ways and combines the results (this is called **hybrid search**):
+3. `ask.py` first asks a small, cheap model (Claude Haiku) to rewrite your question into a clear search query
+   (**query rewriting**: "what sd for 2027?" becomes "standard deduction tax year 2027").
+   Then it searches two ways and combines the results (this is called **hybrid search**):
    - **Vector search** in Chroma finds chunks with a similar meaning.
    - **Keyword search** (BM25) finds chunks with the same words. This matters for tax questions,
      because the answer is often a number in a table, like "Single ... $15,750", and tables don't
      read like normal sentences.
 
-   Then a LangChain chain (`prompt | llm | StrOutputParser()`) sends the best 10 chunks to the AI model,
-   which answers using only those chunks and cites them as [1], [2] and so on.
+   Then a LangChain chain (`prompt | llm | StrOutputParser()`) sends the best 10 chunks and your original
+   question to Claude, which answers using only those chunks and cites them as [1], [2] and so on.
+
+## How it fits together
+
+There are two parts. **Building the index** runs once, on your computer. **Answering a question** runs every
+time someone asks. The same embedding model is used in both, so questions and chunks are turned into vectors
+the same way and can be compared.
+
+```mermaid
+flowchart TD
+    subgraph BUILD["1 · Build the index (run once: fetch_irs.py, build_index.py)"]
+        direction TB
+        IRS["🌐 irs.gov<br/>pages and PDFs listed in sources.txt"]
+        FETCH["fetch_irs.py<br/>download, respect robots.txt,<br/>extract plain text"]
+        DOCS["📄 data/docs.json<br/>one entry per chapter or PDF page"]
+        CHUNK["build_index.py<br/>split into chunks of about 1,200 characters,<br/>add title and tax year to each"]
+        EMB1["🧮 Embedding model<br/>BAAI/bge-small-en-v1.5<br/>text → 384 numbers (a vector)"]
+        DB[("🗄️ Chroma vector database<br/>data/chroma/<br/>chunks + vectors + source URLs")]
+        IRS --> FETCH --> DOCS --> CHUNK --> EMB1 --> DB
+    end
+
+    subgraph ASK["2 · Answer a question (every time: ask.py, streamlit_app.py)"]
+        direction TB
+        USER["🙋 Your question<br/>web page (Streamlit) or terminal"]
+        REWRITE["✏️ Query rewriting<br/>LLM: Claude Haiku<br/>'what sd for 2027?' → 'standard deduction tax year 2027'"]
+        EMB2["🧮 Same embedding model<br/>query → vector"]
+        VEC["🔎 Vector search<br/>finds chunks with similar MEANING"]
+        BM25["🔤 Keyword search (BM25)<br/>finds chunks with the same WORDS"]
+        FUSE["⚖️ Combine both lists<br/>Reciprocal Rank Fusion → best 10 chunks"]
+        PROMPT["📝 Prompt<br/>rules + 10 numbered chunks + your question"]
+        LLM["🤖 LLM: Claude Sonnet<br/>answers only from the chunks"]
+        OUT["✅ Answer with citations [1] [2]<br/>+ list of irs.gov source links"]
+        USER --> REWRITE
+        REWRITE --> EMB2 --> VEC
+        REWRITE --> BM25
+        VEC --> FUSE
+        BM25 --> FUSE
+        FUSE --> PROMPT
+        USER -. original question .-> PROMPT
+        PROMPT --> LLM --> OUT
+    end
+
+    DB -. vectors .-> VEC
+    DB -. chunk text .-> BM25
+```
+
+| Part | What it is | In this project |
+|---|---|---|
+| **RAG** | Retrieval-Augmented Generation: find relevant text first, then let the LLM answer from it | the whole "Answer a question" flow |
+| **Embedding model** | Turns text into a list of numbers, so similar meanings get similar numbers | `BAAI/bge-small-en-v1.5`, free, runs on your computer |
+| **Vector database** | Stores chunks with their vectors and finds the closest ones to a query | Chroma, saved in `data/chroma/` |
+| **Keyword search** | Classic word-matching search, good for exact terms and numbers | BM25 (`rank-bm25`) |
+| **LLM** | The language model that writes text | Claude Haiku rewrites the query, Claude Sonnet writes the answer |
+| **LangChain** | Glue code that connects the prompt, the model and the output | `prompt \| llm \| StrOutputParser()` |
 
 ## Where the data comes from
 
@@ -121,7 +176,6 @@ ask.py            step 3: hybrid search (Chroma + BM25), then the AI model answe
 streamlit_app.py  web page (Streamlit), also used by Streamlit Community Cloud
 .streamlit/       Streamlit theme (colors)
 requirements.txt  package list for Streamlit Community Cloud (made by `uv export`)
-inspect_chroma.py look inside the Chroma database: chunk count, sample chunks, vectors, metadata filter
 data/raw/         downloaded HTML and PDF files (cache)
 data/docs.json    clean text, one entry per page (PDFs: one per PDF page)
 data/chroma/      the Chroma vector database (chunks, vectors, source URLs), committed to git
